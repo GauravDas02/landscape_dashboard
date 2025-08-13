@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenScape Pro - Professional Landscaping Services</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        peach: {
+                            50: '#FFF7ED',
+                            100: '#FFEDD5',
+                            200: '#FED7AA',
+                            300: '#FDBA74',
+                            400: '#FB923C',
+                            500: '#F97316',
+                            600: '#EA580C',
+                            700: '#C2410C',
+                            800: '#9A3412',
+                            900: '#7C2D12'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        .hero-bg {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><rect fill="%23065F46" width="1200" height="800"/><circle fill="%23059669" cx="200" cy="300" r="150"/><circle fill="%2310B981" cx="800" cy="200" r="100"/><circle fill="%2334D399" cx="1000" cy="500" r="80"/><path fill="%23047857" d="M0,600 Q300,500 600,600 T1200,600 L1200,800 L0,800 Z"/></svg>');
+            background-size: cover;
+            background-position: center;
+        }
+        .modal-backdrop {
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="app">
+        <!-- Authentication Pages -->
+        <div v-if="!isAuthenticated" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-peach-50 to-peach-100">
+            <div v-if="authMode === 'signin'" class="max-w-md w-full mx-4">
+                <div class="bg-white rounded-2xl shadow-xl p-8">
+                    <div class="text-center mb-8">
+                        <h1 class="text-3xl font-bold text-peach-600 mb-2">GreenScape Pro</h1>
+                        <p class="text-gray-600">Welcome back! Sign in to your account.</p>
+                        <div v-if="signUpSuccess" class="mt-4 p-3 bg-emerald-100 border border-emerald-200 rounded-lg">
+                            <div class="flex items-center">
+                                <svg class="w-5 h-5 text-emerald-600 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span class="text-emerald-700 text-sm">Account created successfully! You can now sign in.</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <form @submit.prevent="signIn" class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                            <input 
+                                v-model="signInForm.email" 
+                                type="email" 
+                                required 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-peach-500 focus:border-transparent"
+                                placeholder="you@example.com"
+                            >
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                            <input 
+                                v-model="signInForm.password" 
+                                type="password" 
+                                required 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-peach-500 focus:border-transparent"
+                                placeholder="••••••••"
+                            >
+                        </div>
+                        
+                        <button 
+                            type="submit" 
+                            class="w-full bg-peach-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-peach-700 transition duration-200"
+                        >
+                            Sign In
+                        </button>
+                    </form>
+                    
+                    <p class="text-center text-gray-600 mt-6">
+                        Don't have an account? 
+                        <button @click="authMode = 'signup'" class="text-peach-600 hover:text-peach-700 font-semibold">Sign Up</button>
+                    </p>
+                    
+                    <div class="mt-8 pt-6 border-t border-gray-200">
+                        <p class="text-center text-sm text-gray-500 mb-3">Use demo account:</p>
+                        <div class="text-center">
+                            <code class="text-xs bg-gray-100 px-2 py-1 rounded">demo@greenscape.com</code>
+                            <span class="text-gray-400 mx-2">/</span>
+                            <code class="text-xs bg-gray-100 px-2 py-1 rounded">password123</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sign Up Form -->
+            <div v-if="authMode === 'signup'" class="max-w-md w-full mx-4">
+                <div class="bg-white rounded-2xl shadow-xl p-8">
+                    <div class="text-center mb-8">
+                        <h1 class="text-3xl font-bold text-peach-600 mb-2">GreenScape Pro</h1>
+                        <p class="text-gray-600">Join us! Create your account.</p>
+                    </div>
+                    
+                    <form @submit.prevent="signUp" class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                            <input 
+                                v-model="signUpForm.name" 
+                                type="text" 
+                                required 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-peach-500 focus:border-transparent"
+                                placeholder="Alex Rivera"
+                            >
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                            <input 
+                                v-model="signUpForm.email" 
+                                type="email" 
+                                required 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-peach-500 focus:border-transparent"
+                                placeholder="you@example.com"
+                            >
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                            <input 
+                                v-model="signUpForm.password" 
+                                type="password" 
+                                required 
+                                minlength="6"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-peach-500 focus:border-transparent"
+                                placeholder="••••••••"
+                            >
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Confirm Password</label>
+                            <input 
+                                v-model="signUpForm.confirmPassword" 
+                                type="password" 
+                                required 
+                                minlength="6"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-peach-500 focus:border-transparent"
+                                placeholder="••••••••"
+                            >
+                        </div>
+                        
+                        <button 
+                            type="submit" 
+                            class="w-full bg-peach-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-peach-700 transition duration-200"
+                        >
+                            Create Account
+                        </button>
+                    </form>
+                    
+                    <p class="text-center text-gray-600 mt-6">
+                        Already have an account? 
+                        <button @click="authMode = 'signin'" class="text-peach-600 hover:text-peach-700 font-semibold">Sign In</button>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div v-if="isAuthenticated" class="min-h-screen bg-gray-50">
+            <!-- Mobile Header -->
+            <div class="lg:hidden bg-white border-b border-gray-200 p-4 flex justify-between items-center">
+                <h1 class="text-xl font-bold text-peach-600">GreenScape Pro</h1>
+                <button @click="mobileMenuOpen = !mobileMenuOpen" class="p-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="flex">
+                <!-- Sidebar -->
+                <div class="hidden lg:flex lg:flex-col lg:w-64 bg-white border-r border-gray-200">
+                    <div class="p-6 border-b border-gray-200">
+                        <div class="flex items-center space-x-3">
+                            <svg class="w-8 h-8 text-peach-600" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2L2 7v10c0 5.55 3.84 10 9 10s9-4.45 9-10V7l-10-5z"/>
+                                <path d="M8 11h8v2H8z"/>
+                                <path d="M10 15h4v2h-4z"/>
+                            </svg>
+                            <span class="text-xl font-bold text-peach-600">GreenScape Pro</span>
+                        </div>
+                    </div>
+
+                    <nav class="flex-1 p-4">
+                        <div class="space-y-2">
+                            <button 
+                                @click="setCurrentView('dashboard')"
+                                :class="currentView === 'dashboard' ? 'bg-peach-100 text-peach-700' : 'text-gray-700 hover:bg-gray-100'"
+                                class="w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition"
+                            >
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                                </svg>
+                                <span>Dashboard</span>
+                            </button>
+                            
+                            <button 
+                                @click="setCurrentView('quote')"
+                                :class="currentView === 'quote' ? 'bg-peach-100 text-peach-700' : 'text-gray-700 hover:bg-gray-100'"
+                                class="w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition"
+                            >
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                <span>Request Quote</span>
+                            </button>
+                            
+                            <button 
+                                @click="setCurrentView('services')"
+                                :class="currentView === 'services' ? 'bg-peach-100 text-peach-700' : 'text-gray-700 hover:bg-gray-100'"
+                                class="w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition"
+                            >
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                </svg>
+                                <span>My Services</span>
+                            </button>
+                        </div>
+                    </nav>
+
+                    <div class="p-4 border-t border-gray-200">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="w-10 h-10 bg-peach-100 rounded-full flex items-center justify-center">
+                                <span class="text-peach-600 font-semibold">{{ currentUser && currentUser.fullName ? currentUser.fullName.charAt(0) : 'U' }}</span>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900">{{ currentUser && currentUser.fullName ? currentUser.fullName : 'User' }}</p>
+                                <p class="text-sm text-gray-500">{{ currentUser && currentUser.email ? currentUser.email : 'user@example.com' }}</p>
+                            </div>
+                        </div>
+                        <button 
+                            @click="signOut"
+                            class="w-full bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition"
+                        >
+                            Sign Out
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mobile Menu -->
+                <div v-if="mobileMenuOpen" class="lg:hidden fixed inset-0 z-50 bg-black bg-opacity-50" @click="mobileMenuOpen = false">
+                    <div class="bg-white w-64 h-full" @click.stop>
+                        <div class="p-6 border-b border-gray-200">
+                            <div class="flex items-center space-x-3">
+                                <svg class="w-8 h-8 text-peach-600" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 2L2 7v10c0 5.55 3.84 10 9 10s9-4.45 9-10V7l-10-5z"/>
+                                    <path d="M8 11h8v2H8z"/>
+                                    <path d="M10 15h4v2h-4z"/>
+                                </svg>
+                                <span class="text-xl font-bold text-peach-600">GreenScape Pro</span>
+                            </div>
+                        </div>
+
+                        <nav class="flex-1 p-4">
+                            <div class="space-y-2">
+                                <button 
+                                    @click="currentView = 'dashboard'; mobileMenuOpen = false"
+                                    :class="currentView === 'dashboard' ? 'bg-peach-100 text-peach-700' : 'text-gray-700'"
+                                    class="w-full flex items-center space-x-3 px-4 py-3 rounded-lg"
+                                >
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                                    </svg>
+                                    <span>Dashboard</span>
+                                </button>
+                                
+                                <button 
+                                    @click="currentView = 'quote'; mobileMenuOpen = false"
+                                    :class="currentView === 'quote' ? 'bg-peach-100 text-peach-700' : 'text-gray-700'"
+                                    class="w-full flex items-center space-x-3 px-4 py-3 rounded-lg"
+                                >
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                    <span>Request Quote</span>
+                                </button>
+                                
+                                <button 
+                                    @click="currentView = 'services'; mobileMenuOpen = false"
+                                    :class="currentView === 'services' ? 'bg-peach-100 text-peach-700' : 'text-gray-700'"
+                                    class="w-full flex items-center space-x-3 px-4 py-3 rounded-lg"
+                                >
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                    </svg>
+                                    <span>My Services</span>
+                                </button>
+                            </div>
+                        </nav>
+
+                        <div class="p-4 border-t border-gray-200">
+                            <button 
+                                @click="signOut"
+                                class="w-full bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition"
+                            >
+                                Sign Out
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="flex-1 overflow-y-auto">
+                    <!-- Dashboard/Hero Section -->
+                    <div v-if="currentView === 'dashboard'">
+                        <div class="hero-bg relative min-h-[70vh] flex items-center justify-center text-white">
+                            <div class="absolute inset-0 bg-gradient-to-r from-black/50 to-transparent"></div>
+                            <div class="relative z-10 max-w-4xl mx-auto px-6 text-center">
+                                <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                                    Transform Your
+                                    <span class="text-peach-400">Outdoor Space</span>
+                                </h1>
+                                <p class="text-xl md:text-2xl mb-8 text-gray-200 max-w-2xl mx-auto">
+                                    Professional landscaping services that bring your vision to life. From design to maintenance, we create beautiful, sustainable outdoor environments.
+                                </p>
+                                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                                    <button 
+                                        @click="currentView = 'quote'"
+                                        class="bg-peach-600 hover:bg-peach-700 text-white px-8 py-4 rounded-lg text-lg font-semibold transition duration-200 transform hover:scale-105"
+                                    >
+                                        Get Free Quote
+                                    </button>
+                                    <button 
+                                        @click="currentView = 'services'"
+                                        class="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white px-8 py-4 rounded-lg text-lg font-semibold transition duration-200"
+                                    >
+                                        View Services
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="max-w-6xl mx-auto px-6 py-16">
+                            <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Quick Actions</h2>
+                            <div class="grid lg:grid-cols-2 gap-8">
+                                <div class="space-y-6">
+                                    <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition duration-200">
+                                        <div class="w-12 h-12 bg-peach-100 rounded-lg flex items-center justify-center mb-4">
+                                            <svg class="w-6 h-6 text-peach-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                            </svg>
+                                        </div>
+                                        <h3 class="text-xl font-semibold mb-2">Request Quote</h3>
+                                        <p class="text-gray-600 mb-4">Get a personalized quote for your landscaping project with photo uploads and detailed requirements.</p>
+                                        <button 
+                                            @click="currentView = 'quote'"
+                                            class="text-peach-600 hover:text-peach-700 font-semibold"
+                                        >
+                                            Start Quote →
+                                        </button>
+                                    </div>
+
+                                    <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition duration-200">
+                                        <div class="w-12 h-12 bg-peach-100 rounded-lg flex items-center justify-center mb-4">
+                                            <svg class="w-6 h-6 text-peach-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                            </svg>
+                                        </div>
+                                        <h3 class="text-xl font-semibold mb-2">Track Projects</h3>
+                                        <p class="text-gray-600 mb-4">Monitor the progress of your ongoing landscaping projects with real-time updates.</p>
+                                        <button 
+                                            @click="currentView = 'services'"
+                                            class="text-peach-600 hover:text-peach-700 font-semibold"
+                                        >
+                                            View Projects →
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Right Column - Calendar -->
+                                <div class="bg-white rounded-xl shadow-lg p-6">
+                                    <div class="flex items-center justify-between mb-6">
+                                        <h3 class="text-xl font-semibold">Schedule Service</h3>
+                                        <div class="flex space-x-2 text-sm">
+                                            <div class="flex items-center space-x-1">
+                                                <div class="w-3 h-3 bg-emerald-500 rounded-full"></div>
+                                                <span class="text-gray-600">Available</span>
+                                            </div>
+                                            <div class="flex items-center space-x-1">
+                                                <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                                                <span class="text-gray-600">Limited</span>
+                                            </div>
+                                            <div class="flex items-center space-x-1">
+                                                <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                                                <span class="text-gray-600">Booked</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Calendar Header -->
+                                    <div class="flex items-center justify-between mb-4">
+                                        <h4 class="text-lg font-semibold">{{ currentCalendarMonth }} {{ currentCalendarYear }}</h4>
+                                        <div class="flex space-x-2">
+                                            <button @click="previousMonth" class="p-2 hover:bg-gray-100 rounded-lg">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                                                </svg>
+                                            </button>
+                                            <button @click="nextMonth" class="p-2 hover:bg-gray-100 rounded-lg">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Calendar Grid -->
+                                    <div class="grid grid-cols-7 gap-1 mb-2">
+                                        <div v-for="day in ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']" 
+                                             class="text-center text-sm font-medium text-gray-500 py-2">
+                                            {{ day }}
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-7 gap-1">
+                                        <div v-for="day in calendarDays" 
+                                             :key="day.date"
+                                             @click="selectCalendarDate(day)"
+                                             :class="[
+                                                 'relative aspect-square flex items-center justify-center text-sm rounded-lg transition-all',
+                                                 day.isPast 
+                                                     ? 'text-gray-300 bg-gray-50 cursor-not-allowed' 
+                                                     : day.isCurrentMonth 
+                                                         ? 'text-gray-900 hover:bg-gray-100 cursor-pointer' 
+                                                         : 'text-gray-400 cursor-pointer',
+                                                 day.isToday ? 'font-bold ring-2 ring-peach-300' : '',
+                                                 !day.isPast && day.availability === 'available' ? 'after:absolute after:bottom-1 after:left-1/2 after:transform after:-translate-x-1/2 after:w-2 after:h-2 after:bg-emerald-500 after:rounded-full' : '',
+                                                 !day.isPast && day.availability === 'limited' ? 'after:absolute after:bottom-1 after:left-1/2 after:transform after:-translate-x-1/2 after:w-2 after:h-2 after:bg-yellow-500 after:rounded-full' : '',
+                                                 !day.isPast && day.availability === 'booked' ? 'after:absolute after:bottom-1 after:left-1/2 after:transform after:-translate-x-1/2 after:w-2 after:h-2 after:bg-red-500 after:rounded-full' : ''
+                                             ]">
+                                            <span>{{ day.day }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quote Request Page -->
+                    <div v-if="currentView === 'quote'" class="max-w-4xl mx-auto px-6 py-8">
+                        <h1 class="text-3xl font-bold text-gray-900 mb-8">Request a Quote</h1>
+                        
+                        <form @submit.prevent="submitQuote" class="bg-white rounded-xl shadow-lg p-8">
+                            <div class="grid md:grid-cols-2 gap-6 mb-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Service Type</label>
+                                    <select v-model="quoteForm.serviceType" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-peach-500 focus:border-transparent">
+                                        <option value="">Select a service</option>
+                                        <option value="landscape-design">Landscape Design</option>
+                                        <option value="lawn-maintenance">Lawn Maintenance</option>
+                                        <option value="garden-installation">Garden Installation</option>
+                                        <option value="irrigation-systems">Irrigation Systems</option>
+                                        <option value="tree-services">Tree Services</option>
+                                        <option value="hardscaping">Hardscaping</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Property Size</label>
+                                    <select v-model="quoteForm.propertySize" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-peach-500 focus:border-transparent">
+                                        <option value="">Select property size</option>
+                                        <option value="small">Small (< 0.25 acres)</option>
+                                        <option value="medium">Medium (0.25 - 0.5 acres)</option>
+                                        <option value="large">Large (0.5 - 1 acre)</option>
+                                        <option value="extra-large">Extra Large (> 1 acre)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Project Description</label>
+                                <textarea 
+                                    v-model="quoteForm.description" 
+                                    required 
+                                    rows="4" 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-peach-500 focus:border-transparent"
+                                    placeholder="Describe your landscaping project in detail..."
+                                ></textarea>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Upload Yard Photos</label>
+                                <div 
+                                    @drop="handleDrop"
+                                    @dragover.prevent
+                                    @dragenter.prevent
+                                    class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-peach-400 transition"
+                                >
+                                    <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 48 48">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02"></path>
+                                    </svg>
+                                    <p class="text-lg text-gray-600 mb-2">Drop photos here or click to browse</p>
+                                    <p class="text-sm text-gray-500">PNG, JPG, GIF up to 10MB each</p>
+                                    <input 
+                                        type="file" 
+                                        multiple 
+                                        accept="image/*" 
+                                        @change="handleFileUpload"
+                                        style="display: none;"
+                                        id="fileInput"
+                                    >
+                                    <button 
+                                        type="button" 
+                                        @click="triggerFileInput"
+                                        class="mt-4 bg-peach-600 text-white px-6 py-2 rounded-lg hover:bg-peach-700 transition"
+                                    >
+                                        Choose Files
+                                    </button>
+                                </div>
+                                
+                                <div v-if="uploadedImages.length > 0" class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                                    <div v-for="(image, index) in uploadedImages" :key="index" class="relative">
+                                        <img :src="image.url" :alt="image.name" class="w-full h-24 object-cover rounded-lg">
+                                        <button 
+                                            type="button"
+                                            @click="removeImage(index)"
+                                            class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm hover:bg-red-600"
+                                        >
+                                            ×
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Preferred Contact Method</label>
+                                <div class="flex space-x-4">
+                                    <label class="flex items-center">
+                                        <input v-model="quoteForm.contactMethod" type="radio" value="email" class="mr-2">
+                                        <span>Email</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input v-model="quoteForm.contactMethod" type="radio" value="phone" class="mr-2">
+                                        <span>Phone</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input v-model="quoteForm.contactMethod" type="radio" value="both" class="mr-2">
+                                        <span>Both</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button 
+                                type="submit" 
+                                class="w-full bg-peach-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-peach-700 transition duration-200"
+                            >
+                                Submit Quote Request
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Services/Projects Page -->
+                    <div v-if="currentView === 'services'" class="max-w-6xl mx-auto px-6 py-8">
+                        <h1 class="text-3xl font-bold text-gray-900 mb-8">My Services & Projects</h1>
+                        
+                        <div class="space-y-6">
+                            <div v-for="service in userServices" :key="service.id" class="bg-white rounded-xl shadow-lg p-6">
+                                <div class="flex justify-between items-start mb-4">
+                                    <div>
+                                        <h3 class="text-xl font-semibold text-gray-900 mb-2">{{ service.title }}</h3>
+                                        <p class="text-gray-600 mb-4">{{ service.description }}</p>
+                                        <div class="flex space-x-4 text-sm text-gray-500">
+                                            <span>{{ service.date }}</span>
+                                            <span>{{ service.propertySize }}</span>
+                                        </div>
+                                    </div>
+                                    <span 
+                                        :class="{
+                                            'bg-yellow-100 text-yellow-800': service.status === 'pending',
+                                            'bg-blue-100 text-blue-800': service.status === 'in-progress',
+                                            'bg-green-100 text-green-800': service.status === 'completed'
+                                        }"
+                                        class="px-3 py-1 rounded-full text-xs font-medium"
+                                    >
+                                        {{ service.status.replace('-', ' ').toUpperCase() }}
+                                    </span>
+                                </div>
+
+                                <!-- Status Tracker -->
+                                <div class="mb-6">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-sm font-medium text-gray-700">Project Progress</span>
+                                        <span class="text-sm text-gray-500">{{ service.progress }}%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div 
+                                            :style="`width: ${service.progress}%`"
+                                            class="bg-peach-600 h-2 rounded-full transition-all duration-300"
+                                        ></div>
+                                    </div>
+                                </div>
+
+                                <!-- Status Steps -->
+                                <div class="flex justify-between items-center">
+                                    <div 
+                                        v-for="(step, stepIndex) in service.steps" 
+                                        :key="stepIndex"
+                                        class="flex flex-col items-center flex-1"
+                                    >
+                                        <div 
+                                            :class="{
+                                                'bg-peach-600 text-white': step.completed,
+                                                'bg-peach-200 text-peach-600': step.active && !step.completed,
+                                                'bg-gray-200 text-gray-400': !step.active && !step.completed
+                                            }"
+                                            class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium mb-2"
+                                        >
+                                            <span v-if="step.completed">✓</span>
+                                            <span v-else>{{ stepIndex + 1 }}</span>
+                                        </div>
+                                        <span class="text-xs text-center text-gray-600">{{ step.name }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar Modal -->
+        <div v-if="showCalendarModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 modal-backdrop">
+            <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-semibold text-gray-900">Schedule Service</h3>
+                        <button @click="showCalendarModal = false" class="text-gray-400 hover:text-gray-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Calendar -->
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <button @click="previousMonth" class="p-2 hover:bg-gray-100 rounded-lg">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                                </svg>
+                            </button>
+                            <h4 class="text-lg font-semibold">{{ formatMonth(currentMonth) }}</h4>
+                            <button @click="nextMonth" class="p-2 hover:bg-gray-100 rounded-lg">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-7 gap-1 mb-2">
+                            <div v-for="day in ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']" :key="day" 
+                                 class="text-center text-sm font-medium text-gray-500 py-2">
+                                {{ day }}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-7 gap-1">
+                            <button 
+                                v-for="date in calendarDays" 
+                                :key="date.date"
+                                @click="selectDate(date)"
+                                :disabled="date.disabled"
+                                :class="{
+                                    'bg-peach-600 text-white': date.selected,
+                                    'hover:bg-peach-100': !date.disabled && !date.selected,
+                                    'text-gray-400 cursor-not-allowed': date.disabled,
+                                    'text-gray-300': date.otherMonth
+                                }"
+                                class="aspect-square flex items-center justify-center text-sm rounded-lg transition"
+                            >
+                                {{ date.day }}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div v-if="selectedDate" class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Service Type</label>
+                        <select v-model="scheduleForm.serviceType" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-peach-500 focus:border-transparent">
+                            <option value="">Select service</option>
+                            <option value="consultation">Consultation</option>
+                            <option value="maintenance">Maintenance</option>
+                            <option value="installation">Installation</option>
+                            <option value="design">Design Meeting</option>
+                        </select>
+                    </div>
+
+                    <div class="flex space-x-3">
+                        <button 
+                            @click="showCalendarModal = false"
+                            class="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition"
+                        >
+                            Cancel
+                        </button>
+                        <button 
+                            @click="scheduleService"
+                            :disabled="!selectedDate || !scheduleForm.serviceType"
+                            class="flex-1 px-4 py-2 bg-peach-600 text-white rounded-lg hover:bg-peach-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                        >
+                            Schedule
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success Modal -->
+        <div v-if="showSuccessModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 modal-backdrop">
+            <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4">
+                <div class="p-6 text-center">
+                    <div v-if="successMessage.isError" class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </div>
+                    <div v-else class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">{{ successMessage.title }}</h3>
+                    <p class="text-gray-600 mb-6">{{ successMessage.description }}</p>
+                    <button 
+                        @click="closeSuccessModal"
+                        :class="successMessage.isError ? 'bg-red-600 hover:bg-red-700' : 'bg-peach-600 hover:bg-peach-700'"
+                        class="w-full text-white py-2 px-4 rounded-lg transition"
+                    >
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Modal -->
+        <div v-if="showBookingModal" class="fixed inset-0 bg-black bg-opacity-50 modal-backdrop flex items-center justify-center z-50 px-4">
+            <div class="bg-white rounded-2xl max-w-lg w-full p-8 transform transition-all">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-2xl font-bold text-gray-900">Schedule Service</h3>
+                    <button @click="showBookingModal = false" class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="mb-6">
+                    <div class="bg-peach-50 border border-peach-200 rounded-lg p-4">
+                        <div class="flex items-center space-x-2">
+                            <svg class="w-5 h-5 text-peach-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3a4 4 0 118 0v4m-4 8a3 3 0 110-6 3 3 0 010 6zm0 0v4m-4-8h8m-4-4v4"></path>
+                            </svg>
+                            <span class="font-semibold text-peach-800">Selected Date:</span>
+                            <span class="text-peach-700">{{ selectedDate ? selectedDate.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : '' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <form @submit.prevent="submitBooking" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Service Type</label>
+                        <select v-model="bookingForm.serviceType" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-peach-500 focus:border-transparent">
+                            <option value="">Select a service</option>
+                            <option value="consultation">Property Consultation</option>
+                            <option value="lawn-maintenance">Lawn Maintenance</option>
+                            <option value="garden-design">Garden Design</option>
+                            <option value="tree-service">Tree Service</option>
+                            <option value="irrigation-repair">Irrigation Repair</option>
+                            <option value="seasonal-cleanup">Seasonal Cleanup</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Preferred Time</label>
+                        <select v-model="bookingForm.timeSlot" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-peach-500 focus:border-transparent">
+                            <option value="">Select time slot</option>
+                            <option 
+                                v-for="timeSlot in timeSlots" 
+                                :key="timeSlot.value" 
+                                :value="timeSlot.value"
+                                :disabled="timeSlot.disabled"
+                                :class="{ 'text-gray-400': timeSlot.disabled }"
+                            >
+                                {{ timeSlot.label }}{{ timeSlot.disabled ? ' (Past)' : '' }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Additional Notes (Optional)</label>
+                        <textarea 
+                            v-model="bookingForm.notes" 
+                            rows="3" 
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-peach-500 focus:border-transparent"
+                            placeholder="Any specific requirements or notes about your property..."
+                        ></textarea>
+                    </div>
+
+                    <div class="flex space-x-4">
+                        <button 
+                            type="button"
+                            @click="showBookingModal = false"
+                            class="flex-1 bg-gray-100 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-200 transition"
+                        >
+                            Cancel
+                        </button>
+                        <button 
+                            type="submit"
+                            class="flex-1 bg-peach-600 text-white px-6 py-3 rounded-lg hover:bg-peach-700 transition"
+                        >
+                            Book Service
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    isAuthenticated: false,
+                    authMode: 'signin',
+                    signUpSuccess: false,
+                    currentView: 'dashboard',
+                    mobileMenuOpen: false,
+                    showCalendarModal: false,
+                    showSuccessModal: false,
+                    selectedDate: null,
+                    currentMonth: new Date(),
+                    
+                    user: {
+                        fullName: 'Demo User',
+                        email: 'demo@greenscape.com'
+                    },
+                    
+                    signInForm: {
+                        email: '',
+                        password: ''
+                    },
+                    
+                    signUpForm: {
+                        fullName: '',
+                        email: '',
+                        password: '',
+                        confirmPassword: ''
+                    },
+                    
+                    quoteForm: {
+                        serviceType: '',
+                        propertySize: '',
+                        description: '',
+                        contactMethod: 'email'
+                    },
+                    
+                    scheduleForm: {
+                        serviceType: ''
+                    },
+                    
+                    successMessage: {
+                        title: '',
+                        description: ''
+                    },
+                    
+                    uploadedImages: [],
+                    
+                    demoUserServices: [
+                        {
+                            id: 1,
+                            title: 'Landscape Design & Installation',
+                            description: 'Complete front yard makeover with native plants and irrigation system',
+                            date: 'Started June 15, 2025',
+                            propertySize: 'Medium (0.25 - 0.5 acres)',
+                            status: 'in-progress',
+                            progress: 65,
+                            steps: [
+                                { name: 'Consultation', completed: true, active: false },
+                                { name: 'Design', completed: true, active: false },
+                                { name: 'Installation', completed: false, active: true },
+                                { name: 'Completion', completed: false, active: false }
+                            ]
+                        },
+                        {
+                            id: 2,
+                            title: 'Weekly Lawn Maintenance',
+                            description: 'Regular mowing, edging, and fertilization services',
+                            date: 'Started May 1, 2025',
+                            propertySize: 'Small (< 0.25 acres)',
+                            status: 'completed',
+                            progress: 100,
+                            steps: [
+                                { name: 'Setup', completed: true, active: false },
+                                { name: 'Regular Service', completed: true, active: false },
+                                { name: 'Quality Check', completed: true, active: false },
+                                { name: 'Complete', completed: true, active: false }
+                            ]
+                        },
+                        {
+                            id: 3,
+                            title: 'Garden Bed Installation',
+                            description: 'New flower beds with seasonal plantings and mulching',
+                            date: 'Requested June 20, 2025',
+                            propertySize: 'Large (0.5 - 1 acre)',
+                            status: 'pending',
+                            progress: 10,
+                            steps: [
+                                { name: 'Quote Review', completed: false, active: true },
+                                { name: 'Planning', completed: false, active: false },
+                                { name: 'Installation', completed: false, active: false },
+                                { name: 'Completion', completed: false, active: false }
+                            ]
+                        }
+                    ],
+
+                    userServices: [],
+
+                    // Calendar availability data
+                    calendarAvailability: {
+                        '2025-06-30': { availability: 'available' },
+                        '2025-07-01': { availability: 'available' },
+                        '2025-07-02': { availability: 'limited' },
+                        '2025-07-03': { availability: 'available' },
+                        '2025-07-04': { availability: 'booked' },
+                        '2025-07-05': { availability: 'available' },
+                        '2025-07-07': { availability: 'available' },
+                        '2025-07-08': { availability: 'limited' },
+                        '2025-07-09': { availability: 'available' },
+                        '2025-07-10': { availability: 'booked' },
+                        '2025-07-11': { availability: 'available' },
+                        '2025-07-12': { availability: 'available' },
+                        '2025-07-14': { availability: 'limited' },
+                        '2025-07-15': { availability: 'available' },
+                        '2025-07-16': { availability: 'available' },
+                        '2025-07-17': { availability: 'booked' },
+                        '2025-07-18': { availability: 'available' },
+                        '2025-07-19': { availability: 'available' },
+                        '2025-07-21': { availability: 'available' },
+                        '2025-07-22': { availability: 'limited' },
+                        '2025-07-23': { availability: 'available' },
+                        '2025-07-24': { availability: 'available' },
+                        '2025-07-25': { availability: 'available' },
+                        '2025-07-26': { availability: 'available' },
+                        '2025-07-28': { availability: 'available' },
+                        '2025-07-29': { availability: 'limited' },
+                        '2025-07-30': { availability: 'available' },
+                        '2025-07-31': { availability: 'booked' }
+                    },
+
+                    bookedTimeSlots: {},
+
+                    bookingForm: {
+                        serviceType: '',
+                        timeSlot: '',
+                        notes: ''
+                    },
+
+                    showBookingModal: false
+                }
+            },
+            
+            mounted() {
+                this.generateCalendarDays();
+                this.checkAuthState();
+            },
+            
+            computed: {
+                calendarDays() {
+                    const year = this.currentMonth.getFullYear();
+                    const month = this.currentMonth.getMonth();
+                    const firstDay = new Date(year, month, 1);
+                    const lastDay = new Date(year, month + 1, 0);
+                    const startDate = new Date(firstDay);
+                    startDate.setDate(startDate.getDate() - firstDay.getDay());
+                    
+                    const days = [];
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    
+                    for (let i = 0; i < 42; i++) {
+                        const date = new Date(startDate);
+                        date.setDate(startDate.getDate() + i);
+                        
+                        const isCurrentMonth = date.getMonth() === month;
+                        const isPast = date < today;
+                        const isToday = date.toDateString() === today.toDateString();
+                        const dateKey = date.toISOString().split('T')[0];
+                        const dayData = this.calendarAvailability[dateKey] || { availability: 'available' };
+                        
+                        days.push({
+                            date: date.toDateString(),
+                            day: date.getDate(),
+                            isCurrentMonth: isCurrentMonth,
+                            isPast: isPast,
+                            isToday: isToday,
+                            availability: isPast ? 'booked' : dayData.availability,
+                            fullDate: date
+                        });
+                    }
+                    
+                    return days;
+                },
+
+                currentCalendarMonth() {
+                    return this.currentMonth.toLocaleString('default', { month: 'long' });
+                },
+
+                currentCalendarYear() {
+                    return this.currentMonth.getFullYear();
+                },
+
+                timeSlots() {
+                    const slots = [
+                        { value: "8:00 AM - 10:00 AM", label: "8:00 AM - 10:00 AM", startHour: 8 },
+                        { value: "10:00 AM - 12:00 PM", label: "10:00 AM - 12:00 PM", startHour: 10 },
+                        { value: "12:00 PM - 2:00 PM", label: "12:00 PM - 2:00 PM", startHour: 12 },
+                        { value: "2:00 PM - 4:00 PM", label: "2:00 PM - 4:00 PM", startHour: 14 },
+                        { value: "4:00 PM - 6:00 PM", label: "4:00 PM - 6:00 PM", startHour: 16 }
+                    ];
+
+                    if (!this.selectedDate) return slots;
+
+                    const now = new Date();
+                    const selectedDateStr = this.selectedDate.toDateString();
+                    const todayStr = now.toDateString();
+                    
+                    if (selectedDateStr === todayStr) {
+                        const currentHour = now.getHours();
+                        return slots.map(slot => ({
+                            ...slot,
+                            disabled: slot.startHour <= currentHour
+                        }));
+                    }
+                    
+                    return slots.map(slot => ({ ...slot, disabled: false }));
+                }
+            },
+            
+            methods: {
+                checkAuthState() {
+                    const savedUser = localStorage.getItem('currentUser');
+                    const savedView = localStorage.getItem('currentView');
+                    if (savedUser) {
+                        this.currentUser = JSON.parse(savedUser);
+                        this.isAuthenticated = true;
+                        this.currentView = savedView || 'dashboard';
+                        this.loadUserData();
+                    }
+                },
+
+                saveUserData() {
+                    if (this.currentUser) {
+                        const userData = {
+                            services: this.userServices,
+                            bookedTimeSlots: this.bookedTimeSlots
+                        };
+                        localStorage.setItem(`userData_${this.currentUser.email}`, JSON.stringify(userData));
+                    }
+                },
+
+                loadUserData() {
+                    if (this.currentUser) {
+                        const userData = localStorage.getItem(`userData_${this.currentUser.email}`);
+                        if (userData) {
+                            const parsed = JSON.parse(userData);
+                            this.userServices = parsed.services || [];
+                            this.bookedTimeSlots = parsed.bookedTimeSlots || {};
+                        } else {
+                            if (this.currentUser.email === 'demo@greenscape.com') {
+                                this.userServices = [...this.demoUserServices];
+                            } else {
+                                this.userServices = [];
+                            }
+                            this.bookedTimeSlots = {};
+                        }
+                    }
+                },
+
+                getUserAccount(email) {
+                    const accounts = JSON.parse(localStorage.getItem('userAccounts') || '{}');
+                    return accounts[email];
+                },
+
+                saveUserAccount(userData) {
+                    const accounts = JSON.parse(localStorage.getItem('userAccounts') || '{}');
+                    accounts[userData.email] = userData;
+                    localStorage.setItem('userAccounts', JSON.stringify(accounts));
+                },
+
+                setCurrentView(view) {
+                    this.currentView = view;
+                    localStorage.setItem('currentView', view);
+                },
+
+                signIn() {
+                    const userAccount = this.getUserAccount(this.signInForm.email);
+                    
+                    if (userAccount && userAccount.password === this.signInForm.password) {
+                        // Valid user account
+                        this.currentUser = {
+                            fullName: userAccount.fullName,
+                            email: userAccount.email
+                        };
+                        this.isAuthenticated = true;
+                        this.currentView = 'dashboard';
+                        
+                        // Save current session
+                        localStorage.setItem('currentUser', JSON.stringify(this.currentUser));
+                        
+                        // Load user's data
+                        this.loadUserData();
+                        
+                        // Reset form
+                        this.signInForm = { email: '', password: '' };
+                    } else if (this.signInForm.email === 'demo@greenscape.com' && this.signInForm.password === 'password123') {
+                        // Demo account
+                        this.currentUser = {
+                            fullName: 'Demo User',
+                            email: 'demo@greenscape.com'
+                        };
+                        this.isAuthenticated = true;
+                        this.currentView = 'dashboard';
+                        localStorage.setItem('currentUser', JSON.stringify(this.currentUser));
+                        this.loadUserData();
+                        this.signInForm = { email: '', password: '' };
+                    } else {
+                        alert('Invalid email or password. Please check your credentials or create a new account.');
+                    }
+                },
+                
+                signUp() {
+                    if (this.signUpForm.password !== this.signUpForm.confirmPassword) {
+                        alert('Passwords do not match');
+                        return;
+                    }
+                    
+                    // Check if user already exists
+                    const existingUser = this.getUserAccount(this.signUpForm.email);
+                    if (existingUser) {
+                        alert('An account with this email already exists. Please sign in instead.');
+                        return;
+                    }
+                    
+                    // Create new user account
+                    const newUserData = {
+                        fullName: this.signUpForm.name,
+                        email: this.signUpForm.email,
+                        password: this.signUpForm.password,
+                        createdAt: new Date().toISOString()
+                    };
+                    
+                    // Save user account
+                    this.saveUserAccount(newUserData);
+                    
+                    // Auto sign in the new user
+                    this.currentUser = {
+                        fullName: newUserData.fullName,
+                        email: newUserData.email
+                    };
+                    this.isAuthenticated = true;
+                    this.currentView = 'dashboard';
+                    
+                    // Save current session
+                    localStorage.setItem('currentUser', JSON.stringify(this.currentUser));
+                    
+                    // Initialize empty user data for new account
+                    this.userServices = [];
+                    this.bookedTimeSlots = {};
+                    this.saveUserData();
+                    
+                    // Reset form
+                    this.signUpForm = {
+                        name: '',
+                        email: '',
+                        password: '',
+                        confirmPassword: ''
+                    };
+                },
+                
+                signOut() {
+                    // Save current user data before signing out
+                    this.saveUserData();
+                    
+                    // Clear session and view state
+                    localStorage.removeItem('currentUser');
+                    localStorage.removeItem('currentView');
+                    
+                    // Reset state
+                    this.isAuthenticated = false;
+                    this.currentUser = null;
+                    this.currentView = 'landing';
+                    this.userServices = [];
+                    this.bookedTimeSlots = {};
+                    this.signInForm = { email: '', password: '' };
+                },
+                
+                submitQuote() {
+                    const serviceTypeNames = {
+                        'landscape-design': 'Landscape Design Project',
+                        'lawn-maintenance': 'Lawn Maintenance Service',
+                        'garden-installation': 'Garden Installation',
+                        'irrigation-systems': 'Irrigation System Installation',
+                        'tree-services': 'Tree Services',
+                        'hardscaping': 'Hardscaping Project'
+                    };
+                    
+                    const newService = {
+                        id: this.userServices.length + 1,
+                        title: serviceTypeNames[this.quoteForm.serviceType] || 'Custom Landscaping Service',
+                        description: this.quoteForm.description,
+                        date: `Requested ${new Date().toLocaleDateString()}`,
+                        propertySize: this.quoteForm.propertySize,
+                        status: 'pending',
+                        progress: 15,
+                        steps: [
+                            { name: 'Quote Request', completed: true, active: false },
+                            { name: 'Site Assessment', completed: false, active: true },
+                            { name: 'Proposal Review', completed: false, active: false },
+                            { name: 'Project Start', completed: false, active: false }
+                        ]
+                    };
+                    
+                    this.userServices.push(newService);
+                    
+                    this.saveUserData();
+                    
+                    this.successMessage = {
+                        title: 'Quote Request Submitted!',
+                        description: 'We\'ve received your quote request and will contact you within 24 hours with a detailed estimate. Check your services page for updates.'
+                    };
+                    this.showSuccessModal = true;
+                    
+                    this.quoteForm = {
+                        serviceType: '',
+                        propertySize: '',
+                        description: '',
+                        contactMethod: 'email'
+                    };
+                    this.uploadedImages = [];
+                },
+                
+                handleFileUpload(event) {
+                    const files = Array.from(event.target.files);
+                    this.processFiles(files);
+                },
+                
+                handleDrop(event) {
+                    event.preventDefault();
+                    const files = Array.from(event.dataTransfer.files);
+                    this.processFiles(files);
+                },
+                
+                processFiles(files) {
+                    files.forEach(file => {
+                        if (file.type.startsWith('image/')) {
+                            const reader = new FileReader();
+                            reader.onload = (e) => {
+                                this.uploadedImages.push({
+                                    name: file.name,
+                                    url: e.target.result
+                                });
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    });
+                },
+                
+                removeImage(index) {
+                    this.uploadedImages.splice(index, 1);
+                },
+
+                closeSuccessModal() {
+                    this.showSuccessModal = false;
+                },
+                
+                formatMonth(date) {
+                    return date.toLocaleString('default', { month: 'long', year: 'numeric' });
+                },
+                
+                previousMonth() {
+                    this.currentMonth = new Date(this.currentMonth.getFullYear(), this.currentMonth.getMonth() - 1, 1);
+                },
+                
+                nextMonth() {
+                    this.currentMonth = new Date(this.currentMonth.getFullYear(), this.currentMonth.getMonth() + 1, 1);
+                },
+                
+                selectCalendarDate(day) {
+                    if (!day.isPast && day.isCurrentMonth && day.availability !== 'booked') {
+                        this.selectedDate = day.fullDate;
+                        this.showBookingModal = true;
+                    }
+                },
+                
+                submitBooking() {
+                    const dateKey = this.selectedDate.toISOString().split('T')[0];
+                    const timeSlotKey = `${dateKey}-${this.bookingForm.timeSlot}`;
+                    
+                    // Check for any booking conflicts at this time slot
+                    if (this.bookedTimeSlots[timeSlotKey] && this.bookedTimeSlots[timeSlotKey].length > 0) {
+                        this.showBookingModal = false;
+                        
+                        const existingService = this.bookedTimeSlots[timeSlotKey][0];
+                        this.successMessage = {
+                            title: 'Booking Conflict!',
+                            description: `There is already a ${existingService} scheduled for ${this.selectedDate.toLocaleDateString()} at ${this.bookingForm.timeSlot}. Please choose a different time slot.`,
+                            isError: true
+                        };
+                        this.showSuccessModal = true;
+                        return;
+                    }
+                    
+                    // Add to booked time slots
+                    if (!this.bookedTimeSlots[timeSlotKey]) {
+                        this.bookedTimeSlots[timeSlotKey] = [];
+                    }
+                    this.bookedTimeSlots[timeSlotKey].push(this.bookingForm.serviceType);
+                    
+                    // Create new service entry
+                    const serviceTypeNames = {
+                        'lawn-maintenance': 'Lawn Maintenance Service',
+                        'garden-design': 'Garden Design & Planning',
+                        'tree-service': 'Tree Service & Pruning',
+                        'consultation': 'Property Consultation',
+                        'irrigation-repair': 'Irrigation System Repair',
+                        'seasonal-cleanup': 'Seasonal Property Cleanup'
+                    };
+                    
+                    const newService = {
+                        id: this.userServices.length + 1,
+                        title: serviceTypeNames[this.bookingForm.serviceType] || this.bookingForm.serviceType,
+                        description: this.bookingForm.notes || `Scheduled ${serviceTypeNames[this.bookingForm.serviceType]} for ${this.selectedDate.toLocaleDateString()} at ${this.bookingForm.timeSlot}`,
+                        date: `Scheduled ${this.selectedDate.toLocaleDateString()}`,
+                        propertySize: 'To be determined',
+                        status: 'pending',
+                        progress: 5,
+                        steps: [
+                            { name: 'Booking Confirmed', completed: true, active: false },
+                            { name: 'Site Visit', completed: false, active: true },
+                            { name: 'Service Delivery', completed: false, active: false },
+                            { name: 'Completion', completed: false, active: false }
+                        ]
+                    };
+                    
+                    this.userServices.push(newService);
+                    
+                    this.successMessage = {
+                        title: 'Service Booked Successfully!',
+                        description: `Your ${serviceTypeNames[this.bookingForm.serviceType]} has been scheduled for ${this.selectedDate.toLocaleDateString()} at ${this.bookingForm.timeSlot}. Check your services page for updates.`
+                    };
+                    this.showSuccessModal = true;
+                    this.showBookingModal = false;
+                    
+                    // Reset booking form
+                    this.bookingForm = {
+                        serviceType: '',
+                        timeSlot: '',
+                        notes: ''
+                    };
+                    
+                    // Update calendar availability
+                    this.calendarAvailability[dateKey] = { availability: 'limited' };
+                },
+
+                scheduleService() {
+                    // Check for booking conflicts first
+                    const dateKey = this.selectedDate.toISOString().split('T')[0];
+                    const timeSlotKey = `${dateKey}-9:00 AM`; // Default time slot for calendar scheduling
+                    
+                    if (this.bookedTimeSlots[timeSlotKey] && this.bookedTimeSlots[timeSlotKey].length > 0) {
+                        // Close the calendar modal first
+                        this.showCalendarModal = false;
+                        
+                        const existingService = this.bookedTimeSlots[timeSlotKey][0];
+                        this.successMessage = {
+                            title: 'Booking Conflict!',
+                            description: `There is already a ${existingService} scheduled for ${this.selectedDate.toLocaleDateString()}. Please choose a different date.`,
+                            isError: true
+                        };
+                        this.showSuccessModal = true;
+                        return;
+                    }
+                    
+                    // Add to booked time slots
+                    if (!this.bookedTimeSlots[timeSlotKey]) {
+                        this.bookedTimeSlots[timeSlotKey] = [];
+                    }
+                    this.bookedTimeSlots[timeSlotKey].push(this.scheduleForm.serviceType);
+                    
+                    // Create new service entry for scheduled service
+                    const serviceTypeNames = {
+                        'consultation': 'Consultation',
+                        'maintenance': 'Maintenance Service',
+                        'installation': 'Installation Service',
+                        'design': 'Design Meeting'
+                    };
+                    
+                    const newService = {
+                        id: this.userServices.length + 1,
+                        title: serviceTypeNames[this.scheduleForm.serviceType] || 'Scheduled Service',
+                        description: `Scheduled ${this.scheduleForm.serviceType} appointment`,
+                        date: `Scheduled for ${this.selectedDate.toLocaleDateString()}`,
+                        propertySize: 'TBD',
+                        status: 'scheduled',
+                        progress: 25,
+                        steps: [
+                            { name: 'Appointment Booked', completed: true, active: false },
+                            { name: 'Service Visit', completed: false, active: true },
+                            { name: 'Service Complete', completed: false, active: false },
+                            { name: 'Follow-up', completed: false, active: false }
+                        ]
+                    };
+                    
+                    this.userServices.push(newService);
+                    
+                    // Save user data after scheduling
+                    this.saveUserData();
+                    
+                    this.successMessage = {
+                        title: 'Service Scheduled!',
+                        description: `Your ${this.scheduleForm.serviceType} has been scheduled for ${this.selectedDate.toLocaleDateString()}. Check your services page for updates.`
+                    };
+                    this.showSuccessModal = true;
+                    this.showCalendarModal = false;
+                    this.selectedDate = null;
+                    this.scheduleForm.serviceType = '';
+                },
+                
+                closeSuccessModal() {
+                    this.showSuccessModal = false;
+                },
+
+                // File handling methods for quote requests
+                triggerFileInput() {
+                    document.getElementById('fileInput').click();
+                },
+
+                handleFileUpload(event) {
+                    const files = event.target.files;
+                    this.processFiles(files);
+                },
+
+                handleDrop(event) {
+                    event.preventDefault();
+                    const files = event.dataTransfer.files;
+                    this.processFiles(files);
+                },
+
+                processFiles(files) {
+                    for (let i = 0; i < files.length; i++) {
+                        const file = files[i];
+                        
+                        if (!file.type.startsWith('image/')) {
+                            alert(`${file.name} is not an image file. Please select only image files.`);
+                            continue;
+                        }
+                        
+                        if (file.size > 10 * 1024 * 1024) {
+                            alert(`${file.name} is too large. Please select files under 10MB.`);
+                            continue;
+                        }
+                        
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            this.uploadedImages.push({
+                                name: file.name,
+                                url: e.target.result,
+                                file: file
+                            });
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                },
+
+                removeImage(index) {
+                    this.uploadedImages.splice(index, 1);
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
